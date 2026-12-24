@@ -81,11 +81,11 @@ The evaluator runs the first 30 provided intents end to end through token creati
 
 Latest local run (2026-12-24, production build, Node 20): **30/30 task success (100%)**, **0 constraint violations**, **6.67 average tool calls**, **13.3 ms average latency**, **$0.00 estimated model cost**. Latency varies by machine; this deterministic local run is not a production benchmark.
 
-## Deploy to Vercel
+## GitHub and Vercel deployment
 
-1. Create a **new public GitHub repository** after the brief unlocks. From this folder, push with `git remote add origin https://github.com/YOUR-USERNAME/twiggy-genie.git && git push -u origin main` (or use GitHub's web upload).
-2. In Vercel, **Add New → Project**, import the repository, keep the Next.js defaults, and deploy. No secrets are required for the deterministic demo.
-3. **Before public ordering:** connect a persistent database (for example Neon or Upstash) and replace the bundled in-memory maps. Vercel serverless functions can run in separate instances and lose volatile user, cart, confirmation, and order state. Until persistence is configured, treat the deployment as a demo only.
-4. Add any optional LLM provider key only as a server environment variable. Never expose or paste an OpenCode credential.
+- Public source repository: [github.com/suryanshcho/twiggy-genie-app](https://github.com/suryanshcho/twiggy-genie-app). The project root is this repository root; the `main` branch is the production source.
+- To redeploy manually, open Vercel **Add New → Project**, import `suryanshcho/twiggy-genie-app`, keep the Next.js defaults, and select the free Hobby plan. No environment secrets are required for the deterministic demo.
+- **Production data caveat:** connect a persistent database (for example Neon or Upstash) and replace the in-memory maps before relying on public orders. Vercel functions can run in separate instances and lose volatile user, cart, confirmation, and order state. Until persistence is configured, treat the deployment as a demo only.
+- Add any optional LLM provider key only as a server environment variable. Never expose or paste an OpenCode credential.
 
 Build locally with `npm run build`.
