@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). A demo user is created on first load. The profile button lets you change city, diet, allergens, address, and budget. No API key is required for the built-in assistant.
+Open [http://localhost:3000](http://localhost:3000). A demo user is created on first load. The profile button lets you change city, diet, allergens, budget, and save multiple full delivery addresses labelled Home, Work, or Office. Add a flat/house number, street, landmark, area, city, and PIN code; checkout previews display the chosen address. No API key is required for the built-in assistant. If port 3000 is busy, run `npm run dev -- -p 3001` and open `http://localhost:3001`.
 
 ## Optional LLM
 
@@ -38,7 +38,7 @@ Use the returned token as `Authorization: Bearer <token>` for API and MCP reques
 - `GET|POST /api/profile`
 - `GET /api/orders`
 
-Restaurants and dishes are seeded from `data/restaurants.json` and `data/dishes.json`. Delivery ETA includes a simple distance-band travel estimate. Closed restaurants are filtered from recommendations and cannot accept a cart item. The order lifecycle is simulated by track requests. Every API cart and order is scoped to the bearer token's user.
+Restaurants and dishes are seeded from `data/restaurants.json` and `data/dishes.json`. Delivery ETA adds prep time to a distance-based travel estimate from each city centre (until address geocoding is configured). Closed restaurants are filtered from recommendations and cannot accept a cart item. The order lifecycle is simulated by track requests. Every API cart and order is scoped to the bearer token's user; order previews include the active delivery address.
 
 ## MCP
 
@@ -83,9 +83,9 @@ Latest local run (2026-12-24, production build, Node 20): **30/30 task success (
 
 ## Deploy to Vercel
 
-1. Push the `twiggy-genie/` folder as the root of a **new public GitHub repository** (the repo must be created by you after the brief unlocks; this environment cannot create or publish your GitHub repository).
-2. In Vercel, **Add New → Project**, import that repository, keep the Next.js defaults, and deploy. No secrets are required for the rule-based demo.
-3. For durable production auth, carts, confirmations, and orders, add a persistent store (Vercel Postgres/Neon or Upstash) before opening to real users. The bundled in-memory maps are ephemeral on serverless and intended for this self-contained challenge/demo.
+1. Create a **new public GitHub repository** after the brief unlocks. From this folder, push with `git remote add origin https://github.com/YOUR-USERNAME/twiggy-genie.git && git push -u origin main` (or use GitHub's web upload).
+2. In Vercel, **Add New → Project**, import the repository, keep the Next.js defaults, and deploy. No secrets are required for the deterministic demo.
+3. **Before public ordering:** connect a persistent database (for example Neon or Upstash) and replace the bundled in-memory maps. Vercel serverless functions can run in separate instances and lose volatile user, cart, confirmation, and order state. Until persistence is configured, treat the deployment as a demo only.
 4. Add any optional LLM provider key only as a server environment variable. Never expose or paste an OpenCode credential.
 
 Build locally with `npm run build`.

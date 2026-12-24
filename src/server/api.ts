@@ -53,12 +53,14 @@ export function callTool(userId: string, name: string, args: any) {
       if (total > 2000) return result({error:'Orders above ₹2,000 need a revised budget and another user confirmation.'},true);
       const confirmation_id = `cnf_${crypto.randomUUID()}`;
       confirmations.set(confirmation_id,{userId,cartHash:JSON.stringify(cart.items),expires:Date.now()+5*60_000});
-      return result({confirmation_id, expires_in_seconds:300, total, items:hydrated, message:'Show this preview and wait for an explicit yes before placing the order.'});
+      const profile=users.get(userId)?.profile;
+      return result({confirmation_id, expires_in_seconds:300, total, items:hydrated, delivery_address:profile?.address||null, address_label:profile?.addressType||null, message:'Show this preview and wait for an explicit yes before placing the order.'});
     }
     case 'place_order': {
       const conf = confirmations.get(args.confirmation_id);
       if (!conf || conf.userId !== userId || conf.expires < Date.now() || conf.cartHash !== JSON.stringify(getCart(userId).items)) return result({error:'Confirmation is missing, expired, or no longer matches the cart. Preview again after the user confirms.'},true);
-      const order = {id:`TW${Date.now().toString().slice(-7)}`,userId,items:[...getCart(userId).items],status:'PLACED',total:totalFor(getCart(userId).items),createdAt:Date.now()};
+      const delivery=users.get(userId)?.profile;
+      const order = {id:`TW${Date.now().toString().slice(-7)}`,userId,items:[...getCart(userId).items],status:'PLACED',total:totalFor(getCart(userId).items),address:delivery?.address||'',addressType:delivery?.addressType||'',createdAt:Date.now()};
       orders.set(order.id,order); getCart(userId).items=[]; confirmations.delete(args.confirmation_id); return result({order_id:order.id,status:order.status,total:order.total,message:'Order placed.'});
     }
     case 'track_order': {

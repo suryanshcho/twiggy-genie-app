@@ -1,7 +1,7 @@
 import restaurantsData from '../../data/restaurants.json';
 import dishesData from '../../data/dishes.json';
 
-export type Profile = { diet: 'veg'|'jain'|'eggetarian'|'nonveg'; allergens: string[]; city: string; budget: number; address?: string };
+export type Profile = { diet: 'veg'|'jain'|'eggetarian'|'nonveg'; allergens: string[]; city: string; budget: number; address?: string; addressType?: 'Home'|'Work'|'Office'; addresses?: Array<{label:'Home'|'Work'|'Office';address:string}> };
 export type Restaurant = (typeof restaurantsData)[number];
 export type Dish = (typeof dishesData)[number];
 export type CartLine = { dishId: string; quantity: number };
