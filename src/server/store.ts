@@ -8,8 +8,11 @@ export type CartLine = { dishId: string; quantity: number };
 export type Cart = { userId: string; items: CartLine[] };
 export type Order = { id: string; userId: string; items: CartLine[]; status: string; total: number; createdAt: number };
 
+// Keep the dataset IDs unchanged; the sample intents and API checks refer to them directly.
 export const restaurants = restaurantsData as Restaurant[];
 export const dishes = dishesData as Dish[];
+
+// This in-memory store keeps the challenge easy to run locally. Replace it with a database before production.
 export const users = new Map<string, { id: string; profile: Profile }>();
 export const accounts = new Map<string, { userId: string; password: string }>();
 export const tokens = new Map<string, string>();
@@ -29,6 +32,7 @@ export function createUser(profile: Profile) {
 export function userFor(token?: string) { return token ? tokens.get(token.replace(/^Bearer\s+/i, '')) : undefined; }
 export function getCart(userId: string) { let cart = carts.get(userId); if (!cart) { cart = { userId, items: [] }; carts.set(userId, cart); } return cart; }
 export function totalFor(lines: CartLine[]) { return lines.reduce((sum, line) => sum + (dishes.find(d => d.id === line.dishId)?.price || 0) * line.quantity, 0); }
+// Keep diet and allergen checks on the server; a hidden button in the UI is not a safety check.
 export function safeDish(dish: Dish, profile?: Profile) {
   if (!profile) return true;
   const diet = profile.diet;

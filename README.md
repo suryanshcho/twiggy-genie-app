@@ -1,6 +1,8 @@
 # Twiggy Genie
 
-A safety-first food ordering companion for Twiggy. The project includes a polished responsive web app, commerce API, remote stateless Streamable HTTP MCP endpoint, a rule-based Genie assistant (works without an LLM key), and dataset-based evaluation tooling.
+Twiggy Genie is a food-ordering demo built around a practical rule: diet and allergy checks belong on the server, not just in the assistant's prompt. It includes a Next.js web app, a small commerce API, MCP tools, and an evaluation script for the supplied sample requests.
+
+For the request flow and the parts that are still simulated, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Run locally
 
@@ -9,11 +11,11 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). A demo user is created on first load. The profile button lets you change city, diet, allergens, budget, and save multiple full delivery addresses labelled Home, Work, or Office. Add a flat/house number, street, landmark, area, city, and PIN code; checkout previews display the chosen address. No API key is required for the built-in assistant. If port 3000 is busy, run `npm run dev -- -p 3001` and open `http://localhost:3001`.
+Open [http://localhost:3000](http://localhost:3000). The app makes a demo user on first visit. Use the profile button to set a city, diet, allergens, and budget, and to save Home, Work, or Office addresses. Include the flat or house number, street, area, city, and PIN code; Genie shows the selected address before checkout. The built-in assistant works without an API key. If port 3000 is already in use, run `npm run dev -- -p 3001` instead.
 
 ## Optional LLM
 
-The ordering assistant intentionally defaults to deterministic matching so the safety checks remain predictable and the app works key-free. You can add a provider key for future LLM-backed conversation integrations through a server-only environment variable such as `GEMINI_API_KEY`. **Never put provider credentials in `NEXT_PUBLIC_*`, commit a key, or share a private OpenCode credential.** OpenCode API keys are not exposed by this app or available to the project author. For a live LLM integration, create your own provider key and set it in Vercel Project → Settings → Environment Variables.
+Genie currently uses deterministic matching; there is no LLM adapter wired in, and no key is needed to run it. If you add a provider later, keep its key server-side (for example, in Vercel project environment variables), never in a `NEXT_PUBLIC_*` variable or in Git.
 
 ## User and test auth
 
@@ -25,7 +27,7 @@ curl -s http://localhost:3000/api/eval/token \
   -d '{"profile":{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}}'
 ```
 
-Use the returned token as `Authorization: Bearer <token>` for API and MCP requests. Sign-up/sign-in endpoints: `POST /api/auth/signup` and `POST /api/auth/login`, with `{ "email": "you@example.com", "password": "at-least-8-chars", "profile": { ... } }`. The UI includes account creation and login in the preferences panel; demo password hashes use scrypt. For public production accounts and durable user data, connect a persistent database; the included in-memory store is intended for local/demo evaluation and resets on server restart or serverless cold start.
+Send the returned token as `Authorization: Bearer <token>` on API and MCP calls. The UI also has demo sign-up and login (`POST /api/auth/signup` and `/api/auth/login`); both accept an email, a password of at least eight characters, and an optional profile. Passwords are scrypt-hashed, but user and session records are still in memory. They disappear on restart and aren't suitable for production accounts.
 
 ## Commerce API
 

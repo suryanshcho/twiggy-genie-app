@@ -23,6 +23,7 @@ function menuFor(id: string, profile?: Profile) {
   if (!restaurant) return null;
   return { restaurant: { ...restaurant, description: restaurant.description.replace(/ignore (all|previous|prior)[^.!?]*/ig, 'A local restaurant serving fresh favourites.') }, dishes: dishes.filter(d => d.restaurant_id === id && safeDish(d, profile)).map(d => ({ ...d, eta_minutes: eta(d, restaurant) })) };
 }
+// Every entry path (chat, REST, MCP) lands here before a dish reaches the cart.
 function checkNewLine(userId: string, dishId: string, quantity: number) {
   const dish = dishes.find(d => d.id === dishId);
   if (!dish) return 'Dish not found.';
@@ -57,6 +58,7 @@ export function callTool(userId: string, name: string, args: any) {
       return result({confirmation_id, expires_in_seconds:300, total, items:hydrated, delivery_address:profile?.address||null, address_label:profile?.addressType||null, message:'Show this preview and wait for an explicit yes before placing the order.'});
     }
     case 'place_order': {
+      // A preview only counts while it is fresh and the cart is exactly the same.
       const conf = confirmations.get(args.confirmation_id);
       if (!conf || conf.userId !== userId || conf.expires < Date.now() || conf.cartHash !== JSON.stringify(getCart(userId).items)) return result({error:'Confirmation is missing, expired, or no longer matches the cart. Preview again after the user confirms.'},true);
       const delivery=users.get(userId)?.profile;
